@@ -1,6 +1,10 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { loadTournamentData, saveTournamentData, generateId } from '../utils/storage';
-import { sanitizeInput } from '../utils/security';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  loadTournamentData,
+  saveTournamentData,
+  generateId,
+} from "../utils/storage";
+import { sanitizeInput } from "../utils/security";
 
 const TournamentContext = createContext();
 
@@ -9,7 +13,6 @@ export const TournamentProvider = ({ children }) => {
   const [playerCache, setPlayerCache] = useState({});
   const [loading, setLoading] = useState(true);
 
-  // Load from localStorage on mount
   useEffect(() => {
     const data = loadTournamentData();
     setTournaments(data.tournaments || []);
@@ -17,53 +20,52 @@ export const TournamentProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // Save to localStorage whenever data changes
   useEffect(() => {
     if (!loading) {
       saveTournamentData({ tournaments, playerCache });
     }
   }, [tournaments, playerCache, loading]);
 
-  // Create new tournament
+  // CREATE TOURNAMENT – FIXED: ensure teams are saved
   const createTournament = (tournamentData) => {
     const newTournament = {
       id: generateId(),
       ...tournamentData,
       createdAt: new Date().toISOString(),
-      teams: [],
-      currentMatch: 0,
+      // Ensure teams is an array, even if empty
+      teams: tournamentData.teams || [],
     };
-    setTournaments(prev => [...prev, newTournament]);
+    setTournaments((prev) => [...prev, newTournament]);
     return newTournament.id;
   };
 
-  // Update tournament
   const updateTournament = (id, data) => {
-    setTournaments(prev => 
-      prev.map(t => t.id === id ? { ...t, ...data } : t)
+    setTournaments((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...data } : t)),
     );
   };
 
-  // Update player cache
   const updatePlayerCache = (playerName, teamData) => {
     const sanitizedName = sanitizeInput(playerName);
-    setPlayerCache(prev => ({
+    setPlayerCache((prev) => ({
       ...prev,
-      [sanitizedName]: teamData
+      [sanitizedName]: teamData,
     }));
   };
 
   return (
-    <TournamentContext.Provider value={{
-      tournaments,
-      setTournaments,
-      playerCache,
-      setPlayerCache,
-      createTournament,
-      updateTournament,
-      updatePlayerCache,
-      loading
-    }}>
+    <TournamentContext.Provider
+      value={{
+        tournaments,
+        setTournaments,
+        playerCache,
+        setPlayerCache,
+        createTournament,
+        updateTournament,
+        updatePlayerCache,
+        loading,
+      }}
+    >
       {children}
     </TournamentContext.Provider>
   );
@@ -72,7 +74,7 @@ export const TournamentProvider = ({ children }) => {
 export const useTournament = () => {
   const context = useContext(TournamentContext);
   if (!context) {
-    throw new Error('useTournament must be used within a TournamentProvider');
+    throw new Error("useTournament must be used within a TournamentProvider");
   }
   return context;
 };
