@@ -66,3 +66,13 @@ export const generateTournamentDES = (tournament) => {
 export const parseTournamentDES = (desText) => {
   return decodeDES(desText);
 };
+
+// Check if text is valid .des (base64 encoded JSON)
+export const isValidDES = (text) => {
+  try {
+    const decoded = decodeDES(text);
+    return decoded && typeof decoded === "object";
+  } catch {
+    return false;
+  }
+};

@@ -10,11 +10,14 @@ import {
   FaChevronRight,
   FaUpload,
   FaShare,
+  FaFileAlt,
 } from "react-icons/fa";
+import { parseTournamentDES, isValidDES } from "../utils/desUtils";
 
 const Home = ({ setPage }) => {
   const { tournaments, setTournaments } = useTournament();
   const fileInputRef = useRef(null);
+  const desInputRef = useRef(null);
 
   const activeTournaments = tournaments.filter(
     (t) => t.currentMatch < t.totalMatches,
@@ -25,7 +28,6 @@ const Home = ({ setPage }) => {
 
   // Validate tournament data structure
   const validateTournament = (data) => {
-    // Check required top-level fields
     if (!data.id || typeof data.id !== "string") {
       throw new Error('Missing or invalid "id" field');
     }
@@ -45,7 +47,6 @@ const Home = ({ setPage }) => {
     if (!Array.isArray(data.teams)) {
       throw new Error('Missing or invalid "teams" field (must be an array)');
     }
-    // Validate each team
     data.teams.forEach((team, idx) => {
       if (!team.id) {
         throw new Error(`Team at index ${idx} is missing "id"`);
@@ -61,16 +62,13 @@ const Home = ({ setPage }) => {
           `Team "${team.name}" has invalid "players" (must be an array)`,
         );
       }
-      // matches can be null or undefined, so default to empty array
       if (!Array.isArray(team.matches)) {
         team.matches = [];
       }
-      // Ensure other numeric fields exist
       team.totalPoints = team.totalPoints || 0;
       team.totalKills = team.totalKills || 0;
       team.bonus = team.bonus || 0;
     });
-    // Ensure other top-level fields exist
     data.currentMatch = data.currentMatch || 0;
     data.pointSettings = data.pointSettings || {
       position: {
@@ -102,27 +100,8 @@ const Home = ({ setPage }) => {
     reader.onload = (event) => {
       try {
         const rawData = JSON.parse(event.target.result);
-
-        // Validate and sanitize
         const data = validateTournament(rawData);
-
-        // Check if tournament already exists
-        const exists = tournaments.some((t) => t.id === data.id);
-        if (exists) {
-          if (
-            !confirm(`Tournament "${data.name}" already exists. Replace it?`)
-          ) {
-            return;
-          }
-          const updated = tournaments.map((t) => (t.id === data.id ? data : t));
-          setTournaments(updated);
-        } else {
-          setTournaments([...tournaments, data]);
-        }
-
-        // Navigate to dashboard
-        setPage("dashboard", data.id);
-        alert(`✅ Tournament "${data.name}" imported successfully!`);
+        importTournamentData(data);
       } catch (err) {
         alert(`❌ Import failed: ${err.message}`);
         console.error("Import error:", err);
@@ -132,12 +111,64 @@ const Home = ({ setPage }) => {
       alert("Failed to read file. Please try again.");
     };
     reader.readAsText(file);
-    // Reset input
     e.target.value = "";
+  };
+
+  // Import tournament from .des file
+  const handleDESImport = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const desText = event.target.result;
+        if (!isValidDES(desText)) {
+          alert("Invalid .des file format.");
+          return;
+        }
+        const data = parseTournamentDES(desText);
+        if (!data) {
+          alert("Failed to parse .des file.");
+          return;
+        }
+        // Validate the parsed data
+        const validated = validateTournament(data);
+        importTournamentData(validated);
+      } catch (err) {
+        alert(`❌ Import failed: ${err.message}`);
+        console.error("DES Import error:", err);
+      }
+    };
+    reader.onerror = () => {
+      alert("Failed to read file. Please try again.");
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  // Common import function
+  const importTournamentData = (data) => {
+    const exists = tournaments.some((t) => t.id === data.id);
+    if (exists) {
+      if (!confirm(`Tournament "${data.name}" already exists. Replace it?`)) {
+        return;
+      }
+      const updated = tournaments.map((t) => (t.id === data.id ? data : t));
+      setTournaments(updated);
+    } else {
+      setTournaments([...tournaments, data]);
+    }
+    setPage("dashboard", data.id);
+    alert(`✅ Tournament "${data.name}" imported successfully!`);
   };
 
   const triggerImport = () => {
     fileInputRef.current?.click();
+  };
+
+  const triggerDESImport = () => {
+    desInputRef.current?.click();
   };
 
   const getModeEmoji = (mode) => {
@@ -164,12 +195,19 @@ const Home = ({ setPage }) => {
 
   return (
     <Layout title="🎮 FreeFire Arena" showHome={false}>
-      {/* Hidden file input */}
+      {/* Hidden file inputs */}
       <input
         type="file"
         accept=".json"
         ref={fileInputRef}
         onChange={handleImport}
+        className="hidden"
+      />
+      <input
+        type="file"
+        accept=".des"
+        ref={desInputRef}
+        onChange={handleDESImport}
         className="hidden"
       />
 
@@ -207,32 +245,39 @@ const Home = ({ setPage }) => {
           </div>
         </div>
 
-        {/* Action Buttons - Create & Import */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Action Buttons - Create, Import JSON, Import .des */}
+        <div className="grid grid-cols-3 gap-2">
           <button
             onClick={() => setPage("create")}
-            className="bg-card p-4 rounded-xl shadow-card border border-default hover:border-primary hover:shadow-glow transition-all flex items-center justify-center gap-3 group"
+            className="bg-card p-3 rounded-xl shadow-card border border-default hover:border-primary hover:shadow-glow transition-all flex flex-col items-center justify-center gap-1 group"
           >
             <div className="bg-primary/10 p-2 rounded-full group-hover:bg-primary/20 transition">
               <FaPlus className="text-primary text-lg" />
             </div>
-            <div className="text-left">
-              <p className="font-bold text-primary text-sm">Create</p>
-              <p className="text-xs text-muted">New Tournament</p>
-            </div>
+            <p className="font-bold text-primary text-xs">Create</p>
+            <p className="text-[10px] text-muted">New</p>
           </button>
 
           <button
             onClick={triggerImport}
-            className="bg-card p-4 rounded-xl shadow-card border border-default hover:border-green-500 hover:shadow-glow transition-all flex items-center justify-center gap-3 group"
+            className="bg-card p-3 rounded-xl shadow-card border border-default hover:border-green-500 hover:shadow-glow transition-all flex flex-col items-center justify-center gap-1 group"
           >
             <div className="bg-green-500/10 p-2 rounded-full group-hover:bg-green-500/20 transition">
               <FaUpload className="text-green-500 text-lg" />
             </div>
-            <div className="text-left">
-              <p className="font-bold text-green-500 text-sm">Import</p>
-              <p className="text-xs text-muted">JSON Tournament</p>
+            <p className="font-bold text-green-500 text-xs">JSON</p>
+            <p className="text-[10px] text-muted">Import</p>
+          </button>
+
+          <button
+            onClick={triggerDESImport}
+            className="bg-card p-3 rounded-xl shadow-card border border-default hover:border-purple-500 hover:shadow-glow transition-all flex flex-col items-center justify-center gap-1 group"
+          >
+            <div className="bg-purple-500/10 p-2 rounded-full group-hover:bg-purple-500/20 transition">
+              <FaFileAlt className="text-purple-500 text-lg" />
             </div>
+            <p className="font-bold text-purple-500 text-xs">.des</p>
+            <p className="text-[10px] text-muted">Import</p>
           </button>
         </div>
 
@@ -347,7 +392,12 @@ const Home = ({ setPage }) => {
         {/* Share/Export Info */}
         <div className="bg-accent/5 rounded-xl p-3 border border-accent/20 text-center text-xs text-secondary">
           <FaShare className="inline mr-1 text-accent" />
-          Share tournaments via JSON export. Import them here to continue.
+          Share tournaments via JSON or .des export. Import them here to
+          continue.
+          <br />
+          <span className="text-[10px] text-muted">
+            .des files are Base64 encoded JSON
+          </span>
         </div>
       </div>
     </Layout>

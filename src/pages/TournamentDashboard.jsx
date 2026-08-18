@@ -8,7 +8,32 @@ import Scoreboard from "../components/dashboard/Scoreboard";
 import MatchList from "../components/dashboard/MatchList";
 import TeamsManager from "../components/dashboard/TeamsManager";
 import Modals from "../components/dashboard/Modals";
+import { generateTournamentDES } from "../utils/desUtils";
 
+// Add function
+const exportTournamentDES = useCallback(() => {
+  if (!tournament) return;
+  const desData = generateTournamentDES(tournament);
+  if (!desData) {
+    alert("Failed to generate .des file.");
+    return;
+  }
+  const blob = new Blob([desData], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  if (navigator.share) {
+    navigator
+      .share({
+        title: tournament.name,
+        text: `Tournament: ${tournament.name}\nMode: ${tournament.mode}\nMatches: ${tournament.totalMatches}`,
+        files: [
+          new File([blob], `${tournament.name}.des`, { type: "text/plain" }),
+        ],
+      })
+      .catch(() => downloadFile(url, `${tournament.name}.des`));
+  } else {
+    downloadFile(url, `${tournament.name}.des`);
+  }
+}, [tournament]);
 const TournamentDashboard = ({ tournamentId, setPage }) => {
   const {
     tournament,
@@ -55,13 +80,14 @@ const TournamentDashboard = ({ tournamentId, setPage }) => {
     pointSettings,
   );
 
-  // Match Results
+  // Match Results – Pass tournamentId
   const matchResults = useMatchResults(
     tournament?.teams || [],
     pointSettings,
     tournament,
     updateTournament,
     recalculateTeamTotals,
+    tournamentId, // <-- ADDED
   );
 
   // Teams Management
@@ -152,6 +178,12 @@ const TournamentDashboard = ({ tournamentId, setPage }) => {
                 onClick={() => setShowImportModal(true)}
                 className="text-xs bg-blue-500/10 text-blue-500 px-3 py-1.5 rounded-full border border-blue-500/30 hover:bg-blue-500/20 transition flex items-center gap-1"
               >
+                <button
+                  onClick={exportTournamentDES}
+                  className="text-xs bg-purple-500/10 text-purple-500 px-3 py-1.5 rounded-full border border-purple-500/30 hover:bg-purple-500/20 transition flex items-center gap-1"
+                >
+                  <FaFileAlt size={12} /> .des
+                </button>
                 Import
               </button>
               <button
@@ -209,6 +241,7 @@ const TournamentDashboard = ({ tournamentId, setPage }) => {
             tournament={tournament}
             topTeams={topTeams}
             onBgSettings={() => setShowBgSettings(true)}
+            onCertificate={() => setShowCertificateModal(true)}
           />
         )}
 
