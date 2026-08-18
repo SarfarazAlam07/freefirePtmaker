@@ -1,8 +1,11 @@
 import React from 'react';
 import { FaTimes, FaDownload } from 'react-icons/fa';
+import { useApp } from '../../context';
 import { generateCertificateDES } from '../../utils/desUtils';
 
-const CertificateModal = ({ tournament, topTeams, onClose }) => {
+const CertificateModal = ({ onClose }) => {
+  const { tournament, topTeams } = useApp();
+
   const downloadCertificate = (team, rank) => {
     const desData = generateCertificateDES(tournament, rank, team);
     const blob = new Blob([desData], { type: 'text/plain' });

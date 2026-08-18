@@ -3,7 +3,27 @@
 @tailwind utilities;
 
 :root {
-  /* Light Gaming Theme */
+  /* Dark Gaming Theme */
+  --bg-surface: #0f0f1a;
+  --bg-card: #1a1a2e;
+  --bg-elevated: #2d2d44;
+  --bg-input: #1a1a2e;
+  --bg-hover: #2d2d44;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-default: #2d2d44;
+  --shadow: 0 4px 20px rgba(255, 107, 0, 0.15);
+  --shadow-glow: 0 0 40px rgba(255, 107, 0, 0.2);
+  --accent: #ff6b00;
+  --accent-hover: #e85d00;
+  --accent-secondary: #f59e0b;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+
+[data-theme="light"] {
   --bg-surface: #f5f0eb;
   --bg-card: #ffffff;
   --bg-elevated: #faf7f2;
@@ -23,24 +43,23 @@
   --warning: #f59e0b;
 }
 
-[data-theme="dark"] {
-  --bg-surface: #1a1a2e;
-  --bg-card: #2d2d44;
-  --bg-elevated: #3d3d5a;
-  --bg-input: #2d2d44;
-  --bg-hover: #3d3d5a;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --border-default: #3d3d5a;
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 30px rgba(255, 107, 0, 0.2);
-  --accent: #ff6b00;
-  --accent-hover: #e85d00;
-  --accent-secondary: #f59e0b;
-  --success: #4ade80;
-  --danger: #f87171;
-  --warning: #fbbf24;
+/* Base styles */
+body {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 10px;
 }
 
 .bg-surface {
@@ -79,9 +98,6 @@
 .bg-accent {
   background-color: var(--accent);
 }
-.bg-accent-secondary {
-  background-color: var(--accent-secondary);
-}
 .hover\:bg-accent-hover:hover {
   background-color: var(--accent-hover);
 }
@@ -99,37 +115,59 @@
   opacity: 0.4;
 }
 
-/* Text shadow for scoreboard readability */
-.text-shadow-light {
-  text-shadow:
-    0 1px 3px rgba(255, 255, 255, 0.8),
-    0 1px 2px rgba(0, 0, 0, 0.1);
+/* Neon Glow Animation */
+@keyframes neonPulse {
+  0%,
+  100% {
+    text-shadow: 0 0 10px rgba(255, 107, 0, 0.3);
+  }
+  50% {
+    text-shadow:
+      0 0 20px rgba(255, 107, 0, 0.6),
+      0 0 40px rgba(255, 107, 0, 0.3);
+  }
+}
+.neon-text {
+  animation: neonPulse 2s infinite;
 }
 
-[data-theme="dark"] .text-shadow-light {
-  text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.8),
-    0 1px 2px rgba(255, 255, 255, 0.05);
+/* Gaming Glow Border */
+.glow-border {
+  position: relative;
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent), #e94560, var(--accent));
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 /* Status */
 .bg-success\/20 {
-  background-color: rgba(34, 197, 94, 0.15);
+  background-color: rgba(74, 222, 128, 0.15);
 }
 .text-success {
   color: var(--success);
 }
 .border-success\/30 {
-  border-color: rgba(34, 197, 94, 0.3);
+  border-color: rgba(74, 222, 128, 0.3);
 }
 .bg-danger\/20 {
-  background-color: rgba(239, 68, 68, 0.15);
+  background-color: rgba(248, 113, 113, 0.15);
 }
 .text-danger {
   color: var(--danger);
 }
 .bg-warning\/20 {
-  background-color: rgba(245, 158, 11, 0.15);
+  background-color: rgba(251, 191, 36, 0.15);
 }
 .text-warning {
   color: var(--warning);

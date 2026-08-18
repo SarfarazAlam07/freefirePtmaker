@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { FaTimes } from 'react-icons/fa';
-import { useTournament } from '../../../context/TournamentContext';
+import { useTournament } from '../../../context';
 
 const ImportModal = ({ onClose }) => {
   const { setTournaments } = useTournament();

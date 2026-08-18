@@ -1,38 +1,43 @@
-import React, { useState } from 'react';
-import MatchEntry from './MatchEntry';
+import React, { useState } from "react";
+import MatchEntry from "./MatchEntry";
+import { useApp } from "../../context";
 
-const MatchList = ({
-  totalMatches,
-  activeMatch,
-  setActiveMatch,
-  getMatchStatus,
-  isMatchCompleted,
-  bgImageUrl,
-  matchResults,
-  teams,
-  openAddMatch,
-  deleteMatchResult,
-  getMatchData,
-}) => {
-  const [showAddMatch, setShowAddMatch] = useState(false);
-  const [editingMatchNumber, setEditingMatchNumber] = useState(null);
+const MatchList = ({ totalMatches, bgImageUrl }) => {
+  const { matchResults, teams } = useApp();
+  const {
+    activeMatch,
+    setActiveMatch,
+    getMatchStatus,
+    isMatchCompleted,
+    openAddMatch,
+    deleteMatchResult,
+    getMatchData,
+    showAddMatch,
+    setShowAddMatch,
+    editingMatchNumber,
+    setEditingMatchNumber,
+    handleAddMatchResult,
+  } = matchResults;
+
+  const [localShowAddMatch, setLocalShowAddMatch] = useState(false);
+  const [localEditingMatchNumber, setLocalEditingMatchNumber] = useState(null);
 
   const handleOpenAddMatch = (matchNumber = null) => {
-    setEditingMatchNumber(matchNumber);
-    setShowAddMatch(true);
-    matchResults.openAddMatch(matchNumber);
+    setLocalEditingMatchNumber(matchNumber);
+    setLocalShowAddMatch(true);
+    openAddMatch(matchNumber);
   };
 
   const handleCloseAddMatch = () => {
+    setLocalShowAddMatch(false);
+    setLocalEditingMatchNumber(null);
     setShowAddMatch(false);
-    setEditingMatchNumber(null);
-    matchResults.setShowAddMatch(false);
   };
 
   const handleSaveMatch = () => {
-    matchResults.handleAddMatchResult();
-    setShowAddMatch(false);
-    setEditingMatchNumber(null);
+    handleAddMatchResult();
+    setLocalShowAddMatch(false);
+    setLocalEditingMatchNumber(null);
   };
 
   const currentMatchData = getMatchData(activeMatch + 1);
@@ -60,10 +65,10 @@ const MatchList = ({
                 onClick={() => setActiveMatch(i)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   isActive
-                    ? 'bg-accent text-white shadow-glow'
+                    ? "bg-accent text-white shadow-glow"
                     : isCompleted
-                    ? 'bg-success/20 text-success border border-success/30'
-                    : 'bg-hover text-secondary hover:bg-hover/70'
+                      ? "bg-success/20 text-success border border-success/30"
+                      : "bg-hover text-secondary hover:bg-hover/70"
                 }`}
               >
                 Match {matchNum} {status}
@@ -83,9 +88,11 @@ const MatchList = ({
         )}
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h4 className="font-bold text-primary text-sm text-center flex-1">Match {activeMatch + 1}</h4>
+            <h4 className="font-bold text-primary text-sm text-center flex-1">
+              Match {activeMatch + 1}
+            </h4>
             <div className="flex gap-2">
-              {!isCompleted && !editingMatchNumber && (
+              {!isCompleted && !localEditingMatchNumber && (
                 <button
                   onClick={() => handleOpenAddMatch(null)}
                   className="bg-accent text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 hover:shadow-glow transition"
@@ -113,26 +120,31 @@ const MatchList = ({
           </div>
 
           {/* Match Entry Form */}
-          {showAddMatch && (
+          {localShowAddMatch && (
             <MatchEntry
-              matchResults={matchResults}
               teams={teams}
-              editingMatchNumber={editingMatchNumber}
+              editingMatchNumber={localEditingMatchNumber}
               onCancel={handleCloseAddMatch}
               onSave={handleSaveMatch}
             />
           )}
 
           {/* Completed Match Results */}
-          {isCompleted && !showAddMatch && (
+          {isCompleted && !localShowAddMatch && (
             <div>
               <table className="w-full text-xs text-center">
                 <thead>
                   <tr className="border-b border-default">
                     <th className="py-1.5 px-1 font-medium text-muted">Pos</th>
-                    <th className="py-1.5 px-1 font-medium text-muted text-left">Team</th>
-                    <th className="py-1.5 px-1 font-medium text-muted">Kills</th>
-                    <th className="py-1.5 px-1 font-medium text-muted">Points</th>
+                    <th className="py-1.5 px-1 font-medium text-muted text-left">
+                      Team
+                    </th>
+                    <th className="py-1.5 px-1 font-medium text-muted">
+                      Kills
+                    </th>
+                    <th className="py-1.5 px-1 font-medium text-muted">
+                      Points
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -140,13 +152,22 @@ const MatchList = ({
                     .filter((m) => m.hasResult)
                     .sort((a, b) => (a.position || 999) - (b.position || 999))
                     .map((item) => (
-                      <tr key={item.teamId} className="border-b border-default/50">
-                        <td className="py-1.5 px-1 font-bold text-primary">{item.position}</td>
+                      <tr
+                        key={item.teamId}
+                        className="border-b border-default/50"
+                      >
+                        <td className="py-1.5 px-1 font-bold text-primary">
+                          {item.position}
+                        </td>
                         <td className="py-1.5 px-1 font-medium text-primary truncate max-w-[100px] text-left">
                           {item.teamName}
                         </td>
-                        <td className="py-1.5 px-1 font-bold text-orange-400">{item.kills}</td>
-                        <td className="py-1.5 px-1 font-bold text-accent">{item.points}</td>
+                        <td className="py-1.5 px-1 font-bold text-orange-400">
+                          {item.kills}
+                        </td>
+                        <td className="py-1.5 px-1 font-bold text-accent">
+                          {item.points}
+                        </td>
                       </tr>
                     ))}
                 </tbody>
@@ -154,8 +175,10 @@ const MatchList = ({
             </div>
           )}
 
-          {!isCompleted && !showAddMatch && (
-            <div className="text-center py-6 text-muted text-sm">No results yet. Click "Add Result" to enter.</div>
+          {!isCompleted && !localShowAddMatch && (
+            <div className="text-center py-6 text-muted text-sm">
+              No results yet. Click "Add Result" to enter.
+            </div>
           )}
         </div>
       </div>

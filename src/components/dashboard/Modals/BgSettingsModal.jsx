@@ -1,14 +1,15 @@
 import React, { useRef } from "react";
 import { FaTimes } from "react-icons/fa";
+import { useApp } from "../../../context";
 
-const BgSettingsModal = ({
-  bgImageUrl,
-  setBgImageUrl,
-  onClose,
-  updateTournament,
-  tournamentId,
-  tournament,
-}) => {
+const BgSettingsModal = ({ onClose }) => {
+  const {
+    bgImageUrl,
+    setBgImageUrl,
+    tournament,
+    updateTournament,
+    tournamentId,
+  } = useApp();
   const fileInputRef = useRef(null);
 
   const handleBgImageUpload = (e) => {

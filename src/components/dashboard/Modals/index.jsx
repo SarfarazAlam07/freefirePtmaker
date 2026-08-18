@@ -1,87 +1,43 @@
-import React from 'react';
-import EditPlayersModal from './EditPlayersModal';
-import EditBonusModal from './EditBonusModal';
-import BgSettingsModal from './BgSettingsModal';
-import ImportModal from './ImportModal';
-import CertificateModal from '../../common/CertificateModal';
+import React from "react";
+import EditPlayersModal from "./EditPlayersModal";
+import EditBonusModal from "./EditBonusModal";
+import BgSettingsModal from "./BgSettingsModal";
+import ImportModal from "./ImportModal";
+import CertificateModal from "../../common/CertificateModal";
+import { useApp } from "../../../context";
 
-const Modals = ({
-  tournament,
-  showImportModal,
-  setShowImportModal,
-  showBgSettings,
-  setShowBgSettings,
-  bgImageUrl,
-  setBgImageUrl,
-  updateTournament,
-  tournamentId,
-  teamsManagement,
-  topTeams,
-}) => {
+const Modals = () => {
   const {
-    editingTeamId,
-    setEditingTeamId,
-    playerInputText,
-    setPlayerInputText,
-    editingBonusTeamId,
-    setEditingBonusTeamId,
-    bonusInputValue,
-    setBonusInputValue,
-    savePlayers,
-    saveBonus,
-  } = teamsManagement;
-
-  const [showCertificateModal, setShowCertificateModal] = React.useState(false);
+    showImportModal,
+    setShowImportModal,
+    showBgSettings,
+    setShowBgSettings,
+    showCertificateModal,
+    setShowCertificateModal,
+  } = useApp();
 
   return (
     <>
-      {/* Edit Players Modal */}
-      {editingTeamId && (
-        <EditPlayersModal
-          teamId={editingTeamId}
-          teams={tournament.teams}
-          playerInputText={playerInputText}
-          setPlayerInputText={setPlayerInputText}
-          onClose={() => setEditingTeamId(null)}
-          onSave={savePlayers}
-        />
-      )}
-
-      {/* Edit Bonus Modal */}
-      {editingBonusTeamId && (
-        <EditBonusModal
-          teamId={editingBonusTeamId}
-          teams={tournament.teams}
-          bonusInputValue={bonusInputValue}
-          setBonusInputValue={setBonusInputValue}
-          onClose={() => setEditingBonusTeamId(null)}
-          onSave={saveBonus}
-        />
-      )}
-
-      {/* Background Settings Modal */}
+      {/* BgSettingsModal - No props needed, uses useApp() internally */}
       {showBgSettings && (
-        <BgSettingsModal
-          bgImageUrl={bgImageUrl}
-          setBgImageUrl={setBgImageUrl}
-          onClose={() => setShowBgSettings(false)}
-          updateTournament={updateTournament}
-          tournamentId={tournamentId}
-          tournament={tournament}
-        />
+        <BgSettingsModal onClose={() => setShowBgSettings(false)} />
       )}
 
       {/* Import Modal */}
-      {showImportModal && <ImportModal onClose={() => setShowImportModal(false)} />}
+      {showImportModal && (
+        <ImportModal onClose={() => setShowImportModal(false)} />
+      )}
 
       {/* Certificate Modal */}
       {showCertificateModal && (
-        <CertificateModal
-          tournament={tournament}
-          topTeams={topTeams}
-          onClose={() => setShowCertificateModal(false)}
-        />
+        <CertificateModal onClose={() => setShowCertificateModal(false)} />
       )}
+
+      {/* Edit Players Modal - uses useApp() internally */}
+      <EditPlayersModal />
+
+      {/* Edit Bonus Modal - uses useApp() internally */}
+      <EditBonusModal />
     </>
   );
 };
